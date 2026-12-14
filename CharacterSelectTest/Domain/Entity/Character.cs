@@ -33,6 +33,7 @@ public abstract class Character
 
     /// <summary>Zmniejsza punkty życia postaci o otrzymane obrażenia.</summary>
     /// <param name="damage">Nieujemna liczba otrzymanych obrażeń.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Wartość obrażeń jest ujemna.</exception>
     public void TakeDamage(int damage)
     {
         if (damage < 0) throw new ArgumentOutOfRangeException(nameof(damage), "Obrażenia nie mogą być ujemne.");

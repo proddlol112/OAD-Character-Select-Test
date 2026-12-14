@@ -9,4 +9,8 @@ public sealed class Warrior : Entity.Character
     /// <param name="name">Nazwa wojownika.</param>
     public Warrior(string? name = null) : base(name, CharacterClass.Warrior)
     { Health = 120; Strength = 14; Intelligence = 6; Agility = 8; }
+
+    /// <summary>Oblicza atak wojownika na podstawie siły.</summary>
+    /// <returns>Wartość siły wojownika.</returns>
+    public override int Attack() => Strength;
 }
