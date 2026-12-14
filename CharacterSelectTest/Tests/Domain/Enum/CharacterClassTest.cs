@@ -2,14 +2,13 @@ using CharacterSelectTest.Domain.Enum;
 
 namespace CharacterSelectTest.Tests.Domain.Enum;
 
-/// <summary>Testy wartości i reprezentacji klas postaci.</summary>
+/// <summary>Sprawdza listę klas postaci dostępnych w grze.</summary>
 [TestClass]
 public class CharacterClassTest
 {
-    /// <summary>Sprawdza, że enum zawiera trzy obsługiwane klasy.</summary>
-    /// <returns>Brak.</returns>
+    /// <summary>Potwierdza, że enum zawiera wojownika, maga i łotrzyka.</summary>
     [TestMethod]
-    public void ContainsAllSupportedClasses()
+    public void Enum_ZawieraTrzyDostepneKlasyPostaci()
     {
         CollectionAssert.AreEqual(
             new[] { CharacterClass.Warrior, CharacterClass.Mage, CharacterClass.Rogue },

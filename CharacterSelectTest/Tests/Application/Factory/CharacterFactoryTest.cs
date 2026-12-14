@@ -4,35 +4,28 @@ using CharacterSelectTest.Domain.Enum;
 
 namespace CharacterSelectTest.Tests.Application.Factory;
 
-/// <summary>Testy tworzenia postaci przez fabrykę.</summary>
+/// <summary>Sprawdza tworzenie postaci przez fabrykę.</summary>
 [TestClass]
 public class CharacterFactoryTest
 {
-    /// <summary>Sprawdza, czy fabryka tworzy prawidłowy typ i zachowuje nazwę.</summary>
-    /// <returns>Brak.</returns>
+    /// <summary>Sprawdza, czy fabryka tworzy wybraną klasę z podaną nazwą.</summary>
     [TestMethod]
-    public void CreateReturnsSelectedCharacterAndName()
+    [DataRow(CharacterClass.Warrior, typeof(Warrior))]
+    [DataRow(CharacterClass.Mage, typeof(Mage))]
+    [DataRow(CharacterClass.Rogue, typeof(Rogue))]
+    public void Create_TworzyPostacWybranejKlasy(CharacterClass characterClass, Type expectedType)
     {
-        Assert.IsInstanceOfType<Warrior>(CharacterFactory.Create(CharacterClass.Warrior, "A"));
-        Assert.IsInstanceOfType<Mage>(CharacterFactory.Create(CharacterClass.Mage, "B"));
-        Assert.IsInstanceOfType<Rogue>(CharacterFactory.Create(CharacterClass.Rogue, "C"));
-        Assert.AreEqual("A", CharacterFactory.Create(CharacterClass.Warrior, "A").Name);
+        var character = CharacterFactory.Create(characterClass, "Bohater");
+        Assert.IsInstanceOfType(character, expectedType);
+        Assert.AreEqual("Bohater", character.Name);
+        Assert.AreEqual(characterClass, character.Class);
     }
 
-    /// <summary>Sprawdza domyślną nazwę, jeśli nie podano jej w fabryce.</summary>
-    /// <returns>Brak.</returns>
+    /// <summary>Sprawdza obsługę nieznanej klasy postaci.</summary>
     [TestMethod]
-    public void CreateUsesClassNameWhenNameIsNull()
+    public void Create_NieznanaKlasaZglaszaWyjatek()
     {
-        Assert.AreEqual("Mage", CharacterFactory.Create(CharacterClass.Mage, null).Name);
-    }
-
-    /// <summary>Sprawdza odrzucenie nieznanej wartości klasy.</summary>
-    /// <returns>Brak.</returns>
-    [TestMethod]
-    public void CreateRejectsUnknownClass()
-    {
-        Assert.ThrowsExactly<ArgumentOutOfRangeException>(
-            () => CharacterFactory.Create((CharacterClass)99, "Unknown"));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => CharacterFactory.Create((CharacterClass)99));
     }
 }
+

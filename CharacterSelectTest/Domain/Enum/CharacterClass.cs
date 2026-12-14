@@ -1,12 +1,12 @@
 namespace CharacterSelectTest.Domain.Enum;
 
-/// <summary>Klasy dostępne w wyborze postaci.</summary>
+/// <summary>Określa klasy postaci dostępne w grze.</summary>
 public enum CharacterClass
 {
-    /// <summary>Wojownik: wytrzymały i silny.</summary>
+    /// <summary>Wojownik o dużej liczbie punktów życia i sile.</summary>
     Warrior = 1,
-    /// <summary>Mag: posługuje się inteligencją w ataku.</summary>
+    /// <summary>Mag zadający obrażenia dzięki inteligencji.</summary>
     Mage = 2,
-    /// <summary>Łotrzyk: polega na zręczności.</summary>
+    /// <summary>Łotrzyk wykorzystujący zręczność w ataku.</summary>
     Rogue = 3
 }

@@ -2,51 +2,57 @@ using CharacterSelectTest.Domain.Enum;
 
 namespace CharacterSelectTest.Domain.Entity;
 
-/// <summary>Klasa bazowa opisująca wspólne cechy i zachowania postaci.</summary>
+/// <summary>Reprezentuje bazowe cechy i zachowanie każdej postaci w grze.</summary>
 public abstract class Character
 {
-    /// <summary>Nazwa postaci; pusta wartość przyjmuje nazwę klasy.</summary>
+    /// <summary>Pobiera lub ustawia nazwę postaci.</summary>
     public string Name { get; set; }
-    /// <summary>Klasa wybranej postaci.</summary>
+    /// <summary>Pobiera klasę postaci.</summary>
     public CharacterClass Class { get; }
-    /// <summary>Aktualne punkty życia postaci.</summary>
+    /// <summary>Pobiera aktualną liczbę punktów życia.</summary>
     public int Health { get; protected set; }
-    /// <summary>Siła postaci.</summary>
+    /// <summary>Pobiera siłę postaci.</summary>
     public int Strength { get; protected set; }
-    /// <summary>Inteligencja postaci.</summary>
+    /// <summary>Pobiera inteligencję postaci.</summary>
     public int Intelligence { get; protected set; }
-    /// <summary>Zręczność postaci.</summary>
+    /// <summary>Pobiera zręczność postaci.</summary>
     public int Agility { get; protected set; }
 
     /// <summary>Tworzy postać o podanej nazwie i klasie.</summary>
-    /// <param name="name">Nazwa postaci; pusta wartość użyje nazwy klasy.</param>
-    /// <param name="class">Klasa postaci.</param>
-    protected Character(string name, CharacterClass @class)
+    /// <param name="name">Nazwa postaci; pusta wartość oznacza nazwę klasy.</param>
+    /// <param name="characterClass">Klasa tworzonej postaci.</param>
+    protected Character(string? name, CharacterClass characterClass)
     {
-        Name = string.IsNullOrWhiteSpace(name) ? @class.ToString() : name.Trim();
-        Class = @class;
+        Name = string.IsNullOrWhiteSpace(name) ? GetPolishClassName(characterClass) : name.Trim();
+        Class = characterClass;
     }
 
-    /// <summary>Zwraca obrażenia zadawane przez zwykły atak postaci.</summary>
-    /// <returns>Liczba punktów obrażeń.</returns>
-    public abstract int Attack();
+    /// <summary>Oblicza bazową siłę ataku postaci.</summary>
+    /// <returns>Wartość ataku równą sile postaci.</returns>
+    public virtual int Attack() => Strength;
 
-    /// <summary>Zmniejsza punkty życia o podaną liczbę obrażeń.</summary>
+    /// <summary>Zmniejsza punkty życia postaci o otrzymane obrażenia.</summary>
     /// <param name="damage">Nieujemna liczba otrzymanych obrażeń.</param>
-    /// <returns>Brak.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">Gdy obrażenia są ujemne.</exception>
     public void TakeDamage(int damage)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(damage);
+        if (damage < 0) throw new ArgumentOutOfRangeException(nameof(damage), "Obrażenia nie mogą być ujemne.");
         Health = Math.Max(0, Health - damage);
     }
 
-    /// <summary>Wyświetla nazwę, klasę i statystyki postaci w konsoli.</summary>
-    /// <returns>Brak.</returns>
+    private static string GetPolishClassName(CharacterClass characterClass) => characterClass switch
+    {
+        CharacterClass.Warrior => "Wojownik",
+        CharacterClass.Mage => "Mag",
+        CharacterClass.Rogue => "Łotrzyk",
+        _ => characterClass.ToString()
+    };
+
+    /// <summary>Wypisuje po polsku nazwę, klasę i statystyki postaci.</summary>
     public virtual void Describe()
     {
-        Console.WriteLine($"[{Class}] {Name}");
-        Console.WriteLine($"  HP: {Health}");
-        Console.WriteLine($"  STR: {Strength}  INT: {Intelligence}  AGI: {Agility}");
+        Console.WriteLine($"[{GetPolishClassName(Class)}] {Name}");
+        Console.WriteLine($"  Punkty życia: {Health}");
+        Console.WriteLine($"  Siła: {Strength}  Inteligencja: {Intelligence}  Zręczność: {Agility}");
     }
 }
+

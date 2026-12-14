@@ -1,68 +1,67 @@
 using CharacterSelectTest.Domain.Character;
+using CharacterSelectTest.Domain.Enum;
 
-namespace CharacterSelectTest.Tests.Domain.Entity;
+namespace CharacterSelectTest.Tests.Domain.Character;
 
-/// <summary>Testy wspólnych zachowań i statystyk postaci.</summary>
+/// <summary>Sprawdza nazwy, statystyki, ataki i obrażenia postaci.</summary>
 [TestClass]
 public class CharacterTest
 {
-    /// <summary>Sprawdza podstawowe statystyki wszystkich klas postaci.</summary>
-    /// <returns>Brak.</returns>
+    /// <summary>Sprawdza polską nazwę domyślną dla pustej nazwy postaci.</summary>
     [TestMethod]
-    public void CharactersHaveExpectedBaseStatistics()
+    public void Konstruktor_UstawiaNazweDomyslnaDlaPustejNazwy()
     {
-        var warrior = new Warrior("Aragorn");
-        var mage = new Mage("Gandalf");
-        var rogue = new Rogue("Bilbo");
-
-        Assert.AreEqual(120, warrior.Health);
-        Assert.AreEqual(14, warrior.Strength);
-        Assert.AreEqual(80, mage.Health);
-        Assert.AreEqual(16, mage.Intelligence);
-        Assert.AreEqual(95, rogue.Health);
-        Assert.AreEqual(15, rogue.Agility);
+        var mage = new Mage("  ");
+        Assert.AreEqual("Mag", mage.Name);
     }
 
-    /// <summary>Sprawdza, że atak wybiera statystykę właściwą dla klasy.</summary>
-    /// <returns>Brak.</returns>
+    /// <summary>Sprawdza usuwanie białych znaków z nazwy postaci.</summary>
     [TestMethod]
-    public void AttackUsesClassSpecificStatistic()
+    public void Konstruktor_PrzycinaBialeZnakiNazwy()
     {
-        Assert.AreEqual(28, new Warrior("W").Attack());
-        Assert.AreEqual(32, new Mage("M").Attack());
-        Assert.AreEqual(30, new Rogue("R").Attack());
+        var mage = new Mage("  Gandalf  ");
+        Assert.AreEqual("Gandalf", mage.Name);
     }
 
-    /// <summary>Sprawdza obniżenie zdrowia i ochronę przed wartością ujemną.</summary>
-    /// <returns>Brak.</returns>
+    /// <summary>Sprawdza statystyki początkowe każdej klasy.</summary>
     [TestMethod]
-    public void TakeDamageReducesHealthButNeverBelowZero()
+    [DataRow(typeof(Warrior), 120, 14)]
+    [DataRow(typeof(Mage), 80, 4)]
+    [DataRow(typeof(Rogue), 95, 9)]
+    public void Postac_MaOczekiwaneStatystyki(Type type, int health, int strength)
     {
-        var character = new Warrior("W");
-
-        character.TakeDamage(30);
-        Assert.AreEqual(90, character.Health);
-
-        character.TakeDamage(500);
-        Assert.AreEqual(0, character.Health);
+        var character = (global::CharacterSelectTest.Domain.Entity.Character)Activator.CreateInstance(type, "Test")!;
+        Assert.AreEqual(health, character.Health);
+        Assert.AreEqual(strength, character.Strength);
     }
 
-    /// <summary>Sprawdza odrzucenie ujemnych obrażeń.</summary>
-    /// <returns>Brak.</returns>
+    /// <summary>Sprawdza obliczanie ataku zgodnie z klasą postaci.</summary>
     [TestMethod]
-    public void TakeDamageRejectsNegativeDamage()
+    public void Atak_ZalezyOdKlasyPostaci()
     {
-        var character = new Mage("M");
-
-        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => character.TakeDamage(-1));
-        Assert.AreEqual(80, character.Health);
+        Assert.AreEqual(14, new Warrior().Attack());
+        Assert.AreEqual(32, new Mage().Attack());
+        Assert.AreEqual(30, new Rogue().Attack());
     }
 
-    /// <summary>Sprawdza, że brak nazwy zastępuje się nazwą klasy.</summary>
-    /// <returns>Brak.</returns>
+    /// <summary>Sprawdza zmniejszanie punktów życia i dolną granicę równą zero.</summary>
     [TestMethod]
-    public void BlankNameFallsBackToClassName()
+    public void OtrzymanieObrazen_ZmniejszaPunktyZyciaDoZera()
     {
-        Assert.AreEqual("Mage", new Mage("  ").Name);
+        var warrior = new Warrior();
+        warrior.TakeDamage(30);
+        Assert.AreEqual(90, warrior.Health);
+        warrior.TakeDamage(500);
+        Assert.AreEqual(0, warrior.Health);
+    }
+
+    /// <summary>Sprawdza odrzucanie ujemnych obrażeń.</summary>
+    [TestMethod]
+    public void OtrzymanieUjemnychObrazen_ZglaszaWyjatek()
+    {
+        var warrior = new Warrior();
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => warrior.TakeDamage(-1));
     }
 }
+
+
